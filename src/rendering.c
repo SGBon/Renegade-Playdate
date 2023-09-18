@@ -16,10 +16,6 @@ void render_actors(PlaydateAPI* pd, Actor* actors, size_t numActors,
         const float angle = deg(vec2_angle(player.heading, toActor));
         const float absAngle = fabsf(angle);
 
-        if (debug) {
-            pd->system->logToConsole("angle: %.2f", angle);
-        }
-
         // if the enemy is within our FOV, render them
         if (absAngle <= HALF_FOV) {
             const int y = ground;

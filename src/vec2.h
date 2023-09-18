@@ -1,6 +1,10 @@
 #ifndef RENEGADE_VEC2_H
 #define RENEGADE_VEC2_H
 
+#define M_PIF 3.14159265358979323846f
+#define rad(radians) ((radians)*M_PIF / 180.0f)
+#define deg(degrees) ((degrees)*180.0f / M_PIF)
+
 typedef struct Vec2 {
     float x;
     float y;

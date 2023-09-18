@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <time.h>
 #include <stdlib.h>
 
 #define TARGET_EXTENSION 1
@@ -20,9 +21,13 @@ int debug = 3;
 
 ActorPool enemyPool;
 
+void spawnEnemy();
+
 void initPositions(PlaydateAPI *pd);
 
-void fire();
+void fire(PlaydateAPI *pd);
+
+void printActorPool(ActorPool *ap, PlaydateAPI *pd);
 
 #ifdef _WINDLL
 __declspec(dllexport)
@@ -31,6 +36,7 @@ __declspec(dllexport)
     (void)arg;  // arg is currently only used for event = kEventKeyPressed
 
     if (event == kEventInit) {
+        srand(time(NULL));
         const char *err;
         font = pd->graphics->loadFont(fontpath, &err);
 
@@ -54,6 +60,7 @@ const int TEXT_HEIGHT = 16;
 
 void handleActorInput(Actor *actor, PlaydateAPI *pd);
 
+uint32_t lastUpdate = 0;
 static int update(void *userdata) {
     PlaydateAPI *pd = userdata;
 
@@ -66,6 +73,14 @@ static int update(void *userdata) {
     render_actors(pd, enemyPool.actors, enemyPool.size, player);
 
     pd->system->drawFPS(0, 0);
+
+    uint32_t seconds = pd->system->getSecondsSinceEpoch(NULL);
+    if(seconds > lastUpdate && seconds % 5 == 0){
+        pd->system->logToConsole("%d",seconds);
+        lastUpdate = seconds;
+        spawnEnemy();
+        printActorPool(&enemyPool,pd);
+    }
 
     return 1;
 }
@@ -89,15 +104,15 @@ void handleActorInput(Actor *actor, PlaydateAPI *pd) {
         actor->heading = vec2_rotate(actor->heading, -rad(5));
     }
 
-    if(pushed & kButtonA){
-        fire();
+    if (pushed & kButtonA) {
+        fire(pd);
     }
 
     if (released) {
         pd->system->logToConsole(
             "position: x:%.2f y:%.2f\nheading: x:%.2f y:%.2f", actor->pos.x,
             actor->pos.y, actor->heading.x, actor->heading.y);
-        debug = 3;
+        //debug = 3;
     }
 }
 
@@ -120,6 +135,42 @@ void initPositions(PlaydateAPI *pd) {
     actorPool_add(&enemyPool, enemy);
 }
 
-void fire(){
+#define SHOT_ANGLE 10.0f
 
+void fire(PlaydateAPI *pd) {
+    size_t hit = SIZE_MAX;
+    for(int i = 0; i < enemyPool.size; i++){
+        const Actor enemy = enemyPool.actors[i];
+        const float angle = fabsf(angleBetweenActors(player,enemy));
+        if(angle <= SHOT_ANGLE){
+            hit = i;
+            break;
+        }
+    }
+
+    if(hit != SIZE_MAX){
+        actorPool_remove(&enemyPool,hit);
+        printActorPool(&enemyPool,pd);
+    }
+}
+
+const int radius = 10;
+void spawnEnemy(){
+    const float x = rand() % radius - radius/2.f;
+    const float y = rand() % radius - radius/2.f;
+    Actor enemy = {.pos = vec2_create(x,y)};
+    actorPool_add(&enemyPool,enemy);
+}
+
+void printActorPool(ActorPool *ap, PlaydateAPI *pd){
+    char arrStr[ap->allocated+3];
+    pd->system->logToConsole("=======");
+    for(size_t i = 0; i < ap->allocated; ++i){
+        if(i<ap->size){
+            pd->system->logToConsole("xxxxxxx");
+        }else{
+            pd->system->logToConsole("-------");
+        }
+    }
+    pd->system->logToConsole("_______");
 }

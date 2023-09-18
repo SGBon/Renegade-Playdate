@@ -36,6 +36,7 @@ SET(SOURCES
 	src/rendering.c
 	src/world.c
 	src/actor_pool.c
+	src/actor.c
 )
 
 if (TOOLCHAIN STREQUAL "armgcc")
