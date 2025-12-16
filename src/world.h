@@ -5,8 +5,8 @@
 
 extern int debug;
 
-extern const int PLAYER_HEIGHT;
-extern const int PLAYER_WIDTH;
+extern const int ACTOR_HEIGHT;
+extern const int ACTOR_WIDTH;
 extern float ground;
 
 extern const int FOV;

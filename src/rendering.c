@@ -4,6 +4,9 @@
 
 #include "world.h"
 
+static const float PLAYER_HEIGHT = 5.0f;
+static const float OTHER_HEIGHT = 5.0f;
+
 void render_actors(PlaydateAPI* pd, Actor* actors, size_t numActors,
                   Actor player) {
     for (int i = 0; i < numActors; ++i) {
@@ -18,22 +21,25 @@ void render_actors(PlaydateAPI* pd, Actor* actors, size_t numActors,
 
         // if the enemy is within our FOV, render them
         if (absAngle <= HALF_FOV) {
-            const int y = ground;
-            const float screenAngle =
+            const float horizontalScreenAngle =
                 angle > 0 ? HALF_FOV - angle : HALF_FOV + absAngle;
 
-            const int x = screenAngle / FOV * LCD_COLUMNS;
+            const int x = horizontalScreenAngle / FOV * LCD_COLUMNS;
 
             const float distance = vec2_mag(toActor);
 
-            const int width = PLAYER_WIDTH / distance;
-            const int height = PLAYER_HEIGHT / distance / ASPECT_RATIO;
+            const float actorFloorAngle = deg(atan2f(PLAYER_HEIGHT,distance));
+            const int y = actorFloorAngle/(FOV/ASPECT_RATIO)*LCD_ROWS;
+            const float actorHeadAngle = deg(atan2f(PLAYER_HEIGHT-OTHER_HEIGHT,distance));
 
-            pd->graphics->fillRect(x - width / 2, y - height, width, height,
+            const int width = ACTOR_WIDTH / distance;
+            const int height = actorHeadAngle / ASPECT_RATIO;
+
+            pd->graphics->fillRect(x - width / 2, y, width, y-height,
                                    kColorBlack);
-            if (debug) {
+            if (!i) {
                 pd->system->logToConsole("X: %d, Y: %d, theta: %.2f\n", x, y,
-                                         screenAngle);
+                                         actorFloorAngle);
             }
         }
     }

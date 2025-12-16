@@ -3,8 +3,8 @@
 #define TARGET_EXTENSION 1
 #include <pd_api.h>
 
-const int PLAYER_HEIGHT = 45;
-const int PLAYER_WIDTH = 30;
+const int ACTOR_HEIGHT = 45;
+const int ACTOR_WIDTH = 30;
 float ground = LCD_ROWS * .60;
 
 const int FOV = 90;
